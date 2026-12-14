@@ -1,0 +1,23 @@
+[build-system]
+requires = ["setuptools>=61"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "galaxy-sed-pipeline"
+version = "0.1.0"
+description = "From a list of SDSS galaxies to stellar masses and star formation rates, using CIGALE"
+readme = "README.md"
+requires-python = ">=3.10"
+license = {text = "MIT"}
+authors = [{name = "Adish Parakh"}]
+# CIGALE itself (pcigale) is not on PyPI: install it first, see README.md.
+dependencies = ["numpy", "astropy", "matplotlib", "configobj"]
+
+[project.scripts]
+sedpipe = "sedpipe.cli:main"
+
+[tool.setuptools]
+packages = ["sedpipe"]
+
+[tool.setuptools.package-data]
+sedpipe = ["templates/*"]
