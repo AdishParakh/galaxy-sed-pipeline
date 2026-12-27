@@ -63,6 +63,23 @@ def test_galex_takes_the_deepest_observation(monkeypatch):
     assert math.isnan(row["galex.NUV"])
 
 
+@pytest.mark.parametrize("spec_class, z_warning, redshift, ok", [
+    ("GALAXY", "0", "0.02", True),
+    ("QSO", "0", "1.49", False),       # a quasar: the models have no quasar light
+    ("STAR", "0", "0.0001", False),
+    ("GALAXY", "4", "0.64", False),    # SDSS says this redshift is not reliable
+    ("GALAXY", "0", "null", False),    # no spectrum
+])
+def test_only_galaxies_with_reliable_redshifts_are_accepted(monkeypatch, spec_class, z_warning, redshift, ok):
+    r = {"redshift": redshift, "spec_class": spec_class, "z_warning": z_warning, "ra": "1", "dec": "2",
+         "lgm_tot_p50": "10", "sfr_tot_p50": "0"}
+    for b in "ugriz":
+        r.update({f"cModelMag_{b}": "16", f"cModelMagErr_{b}": "0.01", f"extinction_{b}": "0.1"})
+    monkeypatch.setattr(photometry, "fetch_sdss", lambda ids: {"1": r})
+    rows, info = photometry.build_table(["1"], use_uv=False, use_ir=False, log=lambda s: None)
+    assert (len(rows) == 1) == ok
+
+
 def test_input_table_leaves_out_bands_nobody_has(tmp_path):
     nan = float("nan")
     rows = [{"id": "J1", "redshift": 0.02, "sloan.sdss.r": 2.0, "sloan.sdss.r_err": 0.1, "galex.FUV": nan, "galex.FUV_err": nan}]

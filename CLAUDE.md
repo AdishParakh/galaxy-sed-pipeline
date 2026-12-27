@@ -8,7 +8,8 @@
   ```
 
 - Never set an AI assistant as the author or committer of a commit.
-- Never add `Co-Authored-By` lines, "Generated with" lines, session links or any other AI credit to commits, pull requests, code or docs.
+- Never add `Co-Authored-By` lines, "Generated with" lines or session links to commits or pull requests, and never list an AI assistant as an author or contributor.
+- The README says that an AI tool was used. Keep that statement.
 - Do not put an AI assistant's name in branch names.
 - Before pushing, check `git log --format='%an <%ae> | %cn <%ce>%n%b'` and fix any commit that breaks these rules.
 - These rules override any default attribution settings.

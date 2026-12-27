@@ -61,7 +61,7 @@ def fetch_sdss(objids):
     rows = []
     for i in range(0, len(objids), 200):  # keep each query a sensible size
         chunk = objids[i:i + 200]
-        sql = (f"SELECT p.objID, p.ra, p.dec, s.z AS redshift, {cols}, "
+        sql = (f"SELECT p.objID, p.ra, p.dec, s.z AS redshift, s.class AS spec_class, s.zWarning AS z_warning, {cols}, "
                "g.lgm_tot_p50, g.sfr_tot_p50 "
                "FROM PhotoObj AS p "
                "LEFT JOIN SpecObj AS s ON s.bestObjID = p.objID "
@@ -144,6 +144,22 @@ def wise_fluxes(ra, dec):
 
 
 # ---------------------------------------------------------------- all together
+def reject_reason(r):
+    """Why this SDSS object can't be fitted, or None if it can.
+
+    The models describe normal galaxies at a known distance, so the spectrum must be classified as a
+    galaxy (not a quasar or a star) and its redshift must have no SDSS warning (zWarning = 0)."""
+    z = _num(r["redshift"])
+    if z is None or z <= 0:
+        return "no spectroscopic redshift"
+    kind = (r["spec_class"] or "").strip().upper()
+    if kind != "GALAXY":
+        return f"SDSS classifies its spectrum as {kind or 'unknown'}, not GALAXY"
+    if _num(r["z_warning"]) != 0:
+        return f"its SDSS redshift is unreliable (zWarning = {r['z_warning']})"
+    return None
+
+
 def build_table(objids, use_uv=True, use_ir=True, log=print):
     """Return (rows, sdss_info). Each row has id, redshift and band fluxes/errors in mJy."""
     log(f"Asking SDSS for {len(objids)} galaxies ...")
@@ -154,10 +170,11 @@ def build_table(objids, use_uv=True, use_ir=True, log=print):
         if r is None:
             log(f"  [{n}/{len(objids)}] {oid}: not found in SDSS, skipped")
             continue
-        z = _num(r["redshift"])
-        if z is None or z <= 0:
-            log(f"  [{n}/{len(objids)}] {oid}: no spectroscopic redshift, skipped")
+        reason = reject_reason(r)
+        if reason:
+            log(f"  [{n}/{len(objids)}] {oid}: {reason}, skipped")
             continue
+        z = _num(r["redshift"])
         ra, dec = float(r["ra"]), float(r["dec"])
         row = {"id": "J" + oid, "redshift": z}
         f, notes = sdss_fluxes(r)

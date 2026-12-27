@@ -134,6 +134,8 @@ Write a plain text file with one SDSS objID per line. Lines starting with `#` ar
 
 You can get objIDs from the [SDSS SkyServer](https://skyserver.sdss.org/dr18) (for example with an SQL query
 or the Navigate tool). The galaxies need an SDSS spectrum, because the tool uses the spectroscopic redshift.
+Quasars, stars and objects whose redshift SDSS marks as unreliable (`zWarning` not 0) are skipped, with a
+message saying why.
 
 ### 2. Run it
 
@@ -226,3 +228,5 @@ surveys whose data it downloads: SDSS, GALEX (via MAST) and WISE/AllWISE (via IR
 with the catalogues, cite MPA-JHU (Kauffmann et al. 2003; Brinchmann et al. 2004) and GSWLC (Salim et al. 2016, 2018).
 
 Written by Adish Parakh. MIT licence.
+
+**Use of AI tools:** the AI assistant Claude (Anthropic) was used to help write the code and documentation.

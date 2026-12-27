@@ -2,7 +2,7 @@ cff-version: 1.2.0
 message: "If you use this tool, please cite it, and also CIGALE and the surveys listed in README.md."
 title: "galaxy-sed-pipeline: stellar masses and star formation rates of SDSS galaxies with CIGALE"
 type: software
-version: 0.1.1
+version: 0.1.2
 license: MIT
 repository-code: "https://github.com/AdishParakh/galaxy-sed-pipeline"
 authors:
