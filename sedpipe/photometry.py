@@ -12,7 +12,8 @@ GALEX (ultraviolet, FUV and NUV), from MAST, GR6/7 catalogue
 WISE (infrared, W1-W4), from IRSA, AllWISE catalogue, within 4 arcsec
   * Vega -> AB offsets +2.699, +3.339, +5.174, +6.620 (Jarrett et al. 2011).
   * Elliptical-aperture magnitudes (w?gmag) when they exist; the standard profile-fit
-    magnitudes (w?mpro) miss light from big, nearby galaxies.
+    magnitudes (w?mpro) miss light from big, nearby galaxies. (For small galaxies the aperture
+    value can be the fainter and noisier one, mostly in W3: see the README.)
   * Without gmag, only W3/W4 profile magnitudes are used, with 30% extra error; W1/W2 are dropped.
   * A non-detection becomes an upper limit (CIGALE's convention: negative error).
   * If two WISE sources match (a galaxy split in two), the one brighter in W1 is used.

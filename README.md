@@ -13,9 +13,10 @@ This tool does all of those steps with one command:
 sedpipe run my_galaxies.txt
 ```
 
-It was built from the method of the paper *"Stellar masses and star formation rates of 15 SDSS galaxies
-with CIGALE"* (Parakh & Bhat). On those galaxies it reproduces the paper's photometry to within 0.1%,
-and its masses and SFRs match the paper's to within the stated uncertainties (see [Testing](#testing)).
+It was built from the method of a student research project on 15 SDSS galaxies (Parakh & Bhat). For those
+galaxies it reproduces the project's photometry to within 0.1%, and for the three galaxies tested it gives the same
+masses and SFRs (see [Testing](#testing)). **Read [How far to trust the results](#how-far-to-trust-the-results)
+before you use the numbers.**
 
 ---
 
@@ -36,8 +37,10 @@ and its masses and SFRs match the paper's to within the stated uncertainties (se
 
 Young stars shine in the ultraviolet, but dust absorbs that light and re-emits it in the infrared.
 With only optical data, a dusty galaxy and an old galaxy can look the same (the *age–dust degeneracy*).
-In the paper, fitting only *ugriz* overestimated the SFRs of spiral galaxies by about 0.7 dex (a factor of 5).
-Adding GALEX and WISE fixed it. So the tool uses all three surveys unless you tell it not to.
+In our small sample, fitting only *ugriz* gave SFRs about 0.7 dex (a factor of 5) higher than the GSWLC-2 catalogue
+for three spirals. Adding GALEX and WISE brought them to within about 0.2 dex, and the infrared data made most of the
+difference. Fits to fake galaxies with known SFRs showed the same bias. So the tool uses all three surveys unless you
+tell it not to.
 
 ---
 
@@ -68,11 +71,13 @@ The columns of `results.csv`:
 - **tau_Gyr**: how quickly star formation is fading (the time-scale of the star-formation history).
 - **logLdust**: total light absorbed and re-emitted by dust. It only means something when WISE data are present.
 - **metallicity**: amount of elements heavier than helium. **Photometry barely constrains this**, so treat it as a rough guess.
-- **chi2_red**: how well the best model fits. Values between about 0.2 and 3 are fine. Much larger means
-  something is wrong with the data or the models.
+- **chi2_red**: how well the best model fits. Around 1 is what you want. Above about 2 is a poor fit, because a 10%
+  error is already added to every band: look at the SED plot, and don't trust the small errors. Far below 1 means
+  the data can't tell the models apart.
 - **mpa_…, gswlc_…**: values from published catalogues for comparison.
 
-Every value comes with an error (`_err`): the spread of CIGALE's probability distribution.
+Most values come with an error (`_err`): the spread of CIGALE's probability distribution. It only covers models inside
+the grid, so **the real uncertainty is larger**, especially when `_err` is close to zero.
 
 ---
 
@@ -165,25 +170,48 @@ sedpipe run examples/three_galaxies.txt -o test_run
 
 ## Testing
 
-The tool was tested against the paper's run 2 (GALEX + SDSS + WISE):
+The tool was tested against the project's own fits (GALEX + SDSS + WISE):
 
 - **Photometry:** for all 15 galaxies, every flux in the tool's input file agrees with the paper's input file to within 0.1%.
 - **Fit results:** see the table below for 3 galaxies (one of each type).
 
-| Galaxy (objID) | Type | log M\* paper | log M\* tool | log SFR paper | log SFR tool |
+| Galaxy (objID) | Type | log M\* project | log M\* tool | log SFR project | log SFR tool |
 |---|---|---|---|---|---|
 | 1237657242433814670 | spiral | 9.437 ± 0.020 | 9.437 ± 0.020 | −0.79 | −0.79 ± 0.02 |
 | 1237650372091510867 | irregular | 9.269 ± 0.138 | 9.269 ± 0.138 | −0.32 | −0.33 +0.06/−0.07 |
 | 1237662236393078932 | elliptical/lenticular | 10.200 ± 0.058 | 10.200 ± 0.058 | < −3.32 | < −3.32 (upper limit) |
 
-The results are the same as the paper's to the last decimal place, because the tool uses the same data,
-the same conversions and the same CIGALE settings. The whole run (download + fit + plots) took 4 minutes on a MacBook.
+The results are the same because the tool uses the same data, the same conversions and the same CIGALE settings.
+So this shows that the tool repeats the project's method correctly. It does not show that the method is right.
+The whole run (download + fit + plots) took 4 minutes on a MacBook.
 
-## Things to know (limitations)
+The parts that need no internet and no CIGALE have automatic tests. To run them:
+
+```bash
+pip install pytest
+pytest
+```
+
+## How far to trust the results
+
+What we found when we compared our 15 galaxies with [GSWLC-2](https://salims.pages.iu.edu/gswlc/), a catalogue made
+with CIGALE and more careful photometry:
+
+- **SFRs of star-forming galaxies:** on average about 0.2 dex below GSWLC-2, but single galaxies were up to 0.5 dex low.
+- **Masses of spirals:** about 0.36 dex *below* GSWLC-2. Part of the reason is the simple star-formation history,
+  which can miss the mass in old stars.
+- **Masses of elliptical/lenticular galaxies:** within about 0.05 dex on average.
+- **SFRs of galaxies that have stopped forming stars:** not measured at all, only (model-dependent) limits.
+
+These numbers come from 13 galaxies, so treat them as a rough guide. GSWLC-2 is not "the truth" either.
+
+## Other limitations
 
 - **Only SDSS galaxies with a spectrum.** The tool needs an SDSS objID and a spectroscopic redshift.
 - **Mixed apertures.** SDSS, GALEX and WISE measure slightly different parts of each galaxy. A 10% extra error
   is added to every band to allow for this, but very large, nearby galaxies may still be measured badly.
+- **WISE magnitudes.** The tool uses the elliptical-aperture magnitudes when they exist. For small galaxies their W3
+  value can be fainter than the standard one (by up to 0.8 mag in our sample), which can lower the SFR.
 - **Quiescent galaxies.** For galaxies that have stopped forming stars, the SFR is model-dependent and usually only an upper limit.
 - **No AGN component.** A galaxy with an active nucleus can have its infrared, and so its SFR, overestimated.
 - **Metallicity** is poorly constrained by photometry.

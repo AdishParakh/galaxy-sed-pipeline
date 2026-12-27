@@ -19,7 +19,7 @@ L_SUN = 3.828e26  # W
 COLUMNS = [
     ("objID", "SDSS object ID"),
     ("redshift", "spectroscopic redshift"),
-    ("chi2_red", "reduced chi-squared of the best model (about 0.2-3 is a good fit)"),
+    ("chi2_red", "reduced chi-squared of the best model (about 1 is good; above about 2 is a poor fit)"),
     ("logM", "log10 stellar mass [Msun]"),
     ("logM_err", "error on logM [dex]"),
     ("logSFR", "log10 star formation rate, last 100 Myr [Msun/yr] (upper limit if sfr_is_limit)"),
@@ -61,7 +61,7 @@ def summarise(results_fits, info, gswlc=None):
         s, se = _g(r, "bayes.sfh.sfr100Myrs"), _g(r, "bayes.sfh.sfr100Myrs_err")
         limit = not (s > 0 and se < s)
         if limit:
-            lsfr, lo, hi = math.log10(s + se), None, None
+            lsfr, lo, hi = math.log10(max(s + se, 1e-10)), None, None  # the floor avoids log10(0)
         else:
             lsfr = math.log10(s)
             lo, hi = lsfr - math.log10(s - se), math.log10(s + se) - lsfr
